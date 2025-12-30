@@ -1,37 +1,58 @@
-  function add(){
-     input=document.querySelector('#newtask input').value
-    if(input.length==0){
-        alert("enter new task")
+function add() {
+    const input = getTaskInput();
+
+    if (!isValidInput(input)) {
+        showValidationError();
+        return;
     }
-    else{
-        tasks=document.querySelector("#tasks").innerHTML+=`
+
+    addTaskToDOM(input);
+    attachTaskEvents();
+    clearInput();
+}
+function getTaskInput() {
+    return document.querySelector('#newtask input').value.trim();
+}
+function isValidInput(input) {
+    return input.length > 0;
+}
+function showValidationError() {
+    alert('Enter new task');
+}
+function addTaskToDOM(taskText) {
+    const tasksContainer = document.querySelector('#tasks');
+
+    tasksContainer.innerHTML += `
         <div class="task">
-        <span>${input}</span>
-         <button class="delete">
-                    <i class="fa-solid fa-trash-can"></i>
-                    </button>
+            <span>${taskText}</span>
+            <button class="delete">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>
+    `;
+}
+function attachTaskEvents() {
+    attachDeleteEvents();
+    attachCheckEvents();
+}
+function attachDeleteEvents() {
+    const deleteButtons = document.querySelectorAll('.delete');
 
-
-            </div>
-
-        `
-    
-    }
-    //supprimer
-    let remove=document.querySelectorAll('.delete')
-    for(let i=0;i<remove.length;i++){
-        remove[i].onclick=function(){
+    deleteButtons.forEach(button => {
+        button.onclick = function () {
             this.parentNode.remove();
-        }
-    }
-    //check
-    let check=document.querySelectorAll('.task')
-    for(let j=0;j<check.length;j++){
-        check[j].onclick=function(){
-            this.classList.toggle('line')
-        }
-       
-    }
-    //clear
-    document.querySelector('#newtask input').value=""
-    }
+        };
+    });
+}
+function attachCheckEvents() {
+    const tasks = document.querySelectorAll('.task');
+
+    tasks.forEach(task => {
+        task.onclick = function () {
+            this.classList.toggle('line');
+        };
+    });
+}
+function clearInput() {
+    document.querySelector('#newtask input').value = '';
+}
