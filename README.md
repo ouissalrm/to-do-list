@@ -4,6 +4,7 @@ Ce mini projet est une simple application de gestion des tâches (To Do List) d�
 
 ## 🔹 Fonctionnalités
 - Ajouter une tâche
+- Modifier une tâche
 - Supprimer une tâche
 - Marquer une tâche comme terminée
 - Design responsive

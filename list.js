@@ -1,37 +1,90 @@
-  function add(){
-     input=document.querySelector('#newtask input').value
-    if(input.length==0){
-        alert("enter new task")
+function add() {
+    const inputElement = document.querySelector('#newtask input');
+    const inputValue = inputElement.value.trim();
+
+    if (inputValue.length === 0) {
+        alert('enter new task');
+        return;
     }
-    else{
-        tasks=document.querySelector("#tasks").innerHTML+=`
-        <div class="task">
-        <span>${input}</span>
-         <button class="delete">
-                    <i class="fa-solid fa-trash-can"></i>
-                    </button>
 
+    addTaskToDOM(inputValue);
+    clearInput();
+}
 
-            </div>
+function addTaskToDOM(taskText) {
+    const tasksContainer = document.querySelector('#tasks');
 
-        `
-    
-    }
-    //supprimer
-    let remove=document.querySelectorAll('.delete')
-    for(let i=0;i<remove.length;i++){
-        remove[i].onclick=function(){
-            this.parentNode.remove();
+    const taskElement = document.createElement('div');
+    taskElement.className = 'task';
+
+    const span = document.createElement('span');
+    span.innerText = taskText;
+
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'delete';
+    deleteButton.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+
+    taskElement.appendChild(span);
+    taskElement.appendChild(deleteButton);
+    tasksContainer.appendChild(taskElement);
+
+    attachTaskEvents(taskElement, span, deleteButton);
+}
+
+function attachTaskEvents(taskElement, span, deleteButton) {
+    // Check / uncheck task
+    span.onclick = function () {
+        taskElement.classList.toggle('line');
+    };
+
+    // Delete task
+    deleteButton.onclick = function () {
+        taskElement.remove();
+    };
+
+    // ✨ Modify task (double click)
+    span.ondblclick = function () {
+        editTask(span);
+    };
+}
+
+function editTask(span) {
+    const currentText = span.innerText;
+    const input = document.createElement('input');
+
+    input.type = 'text';
+    input.value = currentText;
+    input.style.width = '100%';
+
+    span.replaceWith(input);
+    input.focus();
+
+    input.onblur = function () {
+        saveEditedTask(input);
+    };
+
+    input.onkeydown = function (e) {
+        if (e.key === 'Enter') {
+            saveEditedTask(input);
         }
-    }
-    //check
-    let check=document.querySelectorAll('.task')
-    for(let j=0;j<check.length;j++){
-        check[j].onclick=function(){
-            this.classList.toggle('line')
-        }
-       
-    }
-    //clear
-    document.querySelector('#newtask input').value=""
-    }
+    };
+}
+
+function saveEditedTask(input) {
+    const span = document.createElement('span');
+    span.innerText = input.value.trim() || 'Untitled task';
+
+    input.replaceWith(span);
+
+    span.onclick = function () {
+        span.parentNode.classList.toggle('line');
+    };
+
+    span.ondblclick = function () {
+        editTask(span);
+    };
+}
+
+function clearInput() {
+    document.querySelector('#newtask input').value = '';
+}
